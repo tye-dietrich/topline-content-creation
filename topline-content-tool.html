@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Topline Content Tool</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  body{min-height:100vh;background:#0a0f1e;color:#fff;font-family:'Segoe UI',Arial,sans-serif;}
+  button{cursor:pointer;font-family:inherit;border:none;outline:none;-webkit-appearance:none;}
+  a{text-decoration:none;}
+  textarea,select{font-family:inherit;outline:none;}
+
+  /* HEADER */
+  #header{background:linear-gradient(135deg,#0d2480,#0a1560);border-bottom:4px solid #F5C800;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+  #header-left{display:flex;align-items:center;gap:12px;}
+  #header-title{font-weight:900;font-size:15px;color:#F5C800;letter-spacing:1px;}
+  #header-sub{font-size:9px;color:#aac4ff;letter-spacing:2px;}
+  #header-badges{display:flex;gap:8px;align-items:center;}
+  .badge-red{background:#CC0000;color:#fff;border-radius:20px;padding:5px 12px;font-weight:800;font-size:12px;}
+  .badge-blue{background:#1e2d60;color:#aac4ff;border-radius:20px;padding:5px 12px;font-weight:700;font-size:12px;}
+
+  /* TABS */
+  #tabs{display:flex;background:#0d1225;border-bottom:2px solid #1e2d60;}
+  .tab-btn{flex:1;padding:13px 6px;background:transparent;color:#5570a0;border:none;border-bottom:3px solid transparent;font-weight:800;font-size:13px;cursor:pointer;position:relative;}
+  .tab-btn.active{background:#15213d;color:#F5C800;border-bottom:3px solid #F5C800;}
+  .tab-count{background:#CC0000;color:#fff;border-radius:10px;padding:1px 6px;font-size:10px;font-weight:900;margin-left:5px;}
+
+  /* MAIN */
+  #main{max-width:860px;margin:0 auto;padding:20px;}
+  .section{display:none;}
+  .section.active{display:block;}
+
+  /* CARDS / INPUTS */
+  .card{background:#15213d;border-radius:12px;padding:13px 15px;margin-bottom:10px;}
+  .inp{background:#0d1830;border:1.5px solid #1e3060;border-radius:10px;padding:11px 14px;color:#fff;font-size:14px;width:100%;}
+  .inp:focus{border-color:#F5C800;}
+  label.file-label{display:block;cursor:pointer;}
+
+  /* GRID BUTTONS */
+  .service-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px;margin-top:6px;}
+  .svc-btn{background:#0d1830;color:#fff;border:1.5px solid #1e3060;border-radius:10px;padding:9px 6px;font-weight:700;font-size:11px;text-align:center;}
+  .svc-btn.active{background:#F5C800;color:#1A1A1A;border-color:#F5C800;}
+
+  .capture-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:16px;}
+  .capture-btn{width:100%;background:#15213d;border:2px solid #1e3060;border-radius:14px;padding:18px 8px;color:#fff;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;font-weight:800;}
+  .capture-btn:hover{border-color:#F5C800;background:#1e2e50;}
+
+  /* GPS PILL */
+  .gps-pill{border-radius:20px;padding:6px 14px;font-size:12px;font-weight:700;display:flex;align-items:center;gap:6px;}
+  .gps-ready{background:#0d2a0d;border:1.5px solid #2a6b2a;color:#6dff6d;}
+  .gps-waiting{background:#1a1200;border:1.5px solid #F5C800;color:#F5C800;}
+
+  /* PAIR MODE */
+  .pair-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+  .pair-slot{background:#0d1830;border:2px dashed #1e3060;border-radius:12px;padding:16px 10px;text-align:center;cursor:pointer;}
+  .pair-slot.filled{background:#0d2a0d;border-color:#2a6b2a;}
+  .pair-slot img{width:100%;height:80px;object-fit:cover;border-radius:8px;}
+
+  /* FILE PREVIEWS */
+  .preview-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;margin-bottom:14px;}
+  .preview-item{position:relative;}
+  .preview-item img,.preview-video{width:100%;height:80px;object-fit:cover;border-radius:8px;border:2px solid #1A3EBF;}
+  .preview-video{background:#15213d;display:flex;align-items:center;justify-content:center;font-size:28px;}
+  .preview-remove{position:absolute;top:3px;right:3px;background:#CC0000;color:#fff;border:none;border-radius:50%;width:20px;height:20px;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center;}
+
+  /* TOGGLE ROW */
+  .toggle-row{background:#0d1830;border-radius:12px;padding:11px 16px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;}
+  .toggle-btn{border-radius:20px;padding:6px 16px;font-weight:800;font-size:12px;border:none;}
+  .toggle-on{background:#F5C800;color:#1A1A1A;}
+  .toggle-off{background:#1e2d60;color:#8899bb;}
+  .toggle-on-red{background:#CC0000;color:#fff;}
+
+  /* SERVICE BADGE */
+  .svc-badge{background:#F5C800;color:#1A1A1A;border-radius:20px;padding:2px 8px;font-size:10px;font-weight:700;display:inline-flex;align-items:center;gap:3px;white-space:nowrap;}
+
+  /* QUEUE ITEMS */
+  .queue-item{background:#15213d;border-radius:12px;padding:13px 15px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px;}
+  .queue-thumb{width:48px;height:48px;background:#0d1225;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;overflow:hidden;}
+  .queue-thumb img{width:48px;height:48px;object-fit:cover;}
+
+  /* CONTENT TYPE CARDS */
+  .type-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:12px;}
+  .type-card{background:#15213d;border:2px solid #1e3060;border-radius:14px;padding:18px 12px;cursor:pointer;text-align:left;color:#fff;}
+  .type-card:hover{border-color:#F5C800;background:#1e2e50;}
+
+  /* CAPTION */
+  .caption-box{background:#15213d;border:2px solid #1A3EBF;border-radius:12px;padding:16px;margin-bottom:14px;}
+  .caption-textarea{width:100%;background:transparent;border:none;color:#fff;font-size:13px;line-height:1.7;resize:vertical;outline:none;min-height:150px;font-family:inherit;}
+
+  /* CALENDAR */
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
+  .cal-day-label{text-align:center;color:#5570a0;font-weight:700;font-size:11px;padding:5px 0;}
+  .cal-cell{background:#15213d;border:2px solid #1e3060;border-radius:8px;padding:5px 4px;min-height:60px;}
+  .cal-cell.today{border-color:#F5C800;}
+  .cal-cell.has-items{border-color:#1A3EBF;}
+  .cal-cell.drag-over{border-color:#F5C800;background:#1e2e50;}
+  .cal-event{background:#1A3EBF;border-radius:3px;padding:1px 4px;font-size:9px;font-weight:700;margin-bottom:2px;display:flex;justify-content:space-between;}
+  .cal-event.priority{background:#CC0000;}
+  .drag-chip{background:#15213d;border:2px solid #1A3EBF;border-radius:10px;padding:8px 12px;cursor:grab;flex-shrink:0;min-width:120px;}
+  .drag-chip.priority{border-color:#CC0000;}
+  #drag-strip{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;}
+
+  /* UTIL */
+  .section-title{color:#F5C800;font-weight:900;font-size:20px;}
+  .section-sub{color:#5570a0;font-size:12px;margin-top:3px;}
+  .label-text{color:#8899bb;font-size:11px;font-weight:700;margin-bottom:5px;display:block;letter-spacing:1px;}
+  .mb8{margin-bottom:8px;}
+  .mb12{margin-bottom:12px;}
+  .mb14{margin-bottom:14px;}
+  .mb16{margin-bottom:16px;}
+  .row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+  .big-btn{width:100%;border-radius:12px;padding:16px;font-weight:900;font-size:16px;border:none;}
+  .yellow-btn{background:linear-gradient(135deg,#F5C800,#ffaa00);color:#1A1A1A;}
+  .yellow-btn:disabled{background:#333;opacity:0.4;cursor:not-allowed;}
+  .back-btn{background:none;border:none;color:#7788aa;font-size:13px;margin-bottom:14px;padding:0;}
+  .filter-btn{background:#15213d;color:#8899bb;border:none;border-radius:20px;padding:5px 13px;font-weight:700;font-size:11px;}
+  .filter-btn.active{background:#F5C800;color:#1A1A1A;}
+  .create-btn{background:#F5C800;color:#1A1A1A;border:none;border-radius:20px;padding:7px 16px;font-weight:800;font-size:12px;flex-shrink:0;}
+  .canva-btn{background:linear-gradient(135deg,#7c3fe4,#5533cc);color:#fff;border-radius:10px;padding:13px 28px;font-weight:900;font-size:15px;display:inline-block;}
+  .copy-btn{background:#1e2d60;color:#fff;border:none;border-radius:8px;padding:5px 12px;font-size:12px;font-weight:700;}
+  .copy-btn.copied{background:#1a5c1a;color:#6dff6d;}
+  .filename-preview{background:#0d1830;border:1px solid #1e3060;border-radius:8px;padding:8px 12px;margin-bottom:12px;font-size:11px;color:#5570a0;}
+  .empty-state{text-align:center;padding:40px;color:#5570a0;}
+  .pair-label-badge{background:#1A3EBF;color:#fff;border-radius:20px;padding:2px 10px;font-size:11px;font-weight:700;}
+  .success-screen{text-align:center;padding:50px 20px;}
+
+  @media(max-width:500px){
+    .capture-grid{grid-template-columns:1fr 1fr;}
+    .type-grid{grid-template-columns:1fr 1fr;}
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div id="header">
+  <div id="header-left">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 520" width="52" height="40">
+      <polygon points="340,10 670,260 340,510 10,260" fill="#F5C800"/>
+      <polygon points="340,32 648,260 340,488 32,260" fill="#111"/>
+      <polygon points="340,55 625,260 340,465 55,260" fill="#1A3DB5"/>
+      <rect x="30" y="210" width="620" height="100" rx="18" fill="#F5C800"/>
+      <rect x="38" y="218" width="604" height="84" rx="13" fill="#111"/>
+      <text x="340" y="282" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="72" fill="white" text-anchor="middle" letter-spacing="8">TOPLINE</text>
+      <text x="340" y="370" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="34" fill="white" text-anchor="middle" letter-spacing="3">PAVEMENT</text>
+      <text x="340" y="408" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="34" fill="white" text-anchor="middle" letter-spacing="3">SERVICES</text>
+      <text x="340" y="118" font-family="Arial,sans-serif" font-weight="bold" font-size="22" fill="white" text-anchor="middle">EST.1985</text>
+      <path d="M340,113 l5,14 l13,-4 l-6,12 l16,4 l-12,10 l4,10 l-12,-2 l0,20 l-16,0 l0,-20 l-12,2 l4,-10 l-12,-10 l16,-4 l-6,-12 l13,4 Z" fill="#CC0000"/>
+    </svg>
+    <div>
+      <div id="header-title">CONTENT TOOL</div>
+      <div id="header-sub">PAVEMENT SERVICES — EST. 1985</div>
+    </div>
+  </div>
+  <div id="header-badges"></div>
+</div>
+
+<!-- TABS -->
+<div id="tabs">
+  <button class="tab-btn active" data-tab="crew" onclick="switchTab('crew')">📱 Crew Upload</button>
+  <button class="tab-btn" data-tab="queue" onclick="switchTab('queue')">📋 Julia's Queue <span id="queue-count-badge" class="tab-count" style="display:none"></span></button>
+  <button class="tab-btn" data-tab="calendar" onclick="switchTab('calendar')">📅 Calendar</button>
+</div>
+
+<div id="main">
+
+  <!-- ═══ CREW UPLOAD ═══ -->
+  <div id="sec-crew" class="section active">
+
+    <div id="upload-success" style="display:none" class="success-screen">
+      <div style="font-size:64px;margin-bottom:12px">🚀</div>
+      <h2 style="color:#F5C800;font-weight:900;font-size:22px;margin-bottom:8px">Uploaded & Julia Notified!</h2>
+      <p style="color:#8899bb;font-size:14px;margin-bottom:6px">File saved to <strong id="success-folder" style="color:#fff"></strong></p>
+      <p style="color:#5570a0;font-size:13px;margin-bottom:24px">Julia received an email and it's live in her queue with a 🔥 badge.</p>
+      <button class="big-btn yellow-btn" style="max-width:220px" onclick="resetUpload()">+ Upload Another</button>
+    </div>
+
+    <div id="upload-form">
+      <div class="row mb16">
+        <div>
+          <div class="section-title">📱 Crew Upload</div>
+          <div class="section-sub">Take a photo, grab from your roll, or shoot a video — right here.</div>
+        </div>
+        <div id="gps-pill" class="gps-pill gps-waiting">⏳ Detecting location...</div>
+      </div>
+
+      <!-- Capture buttons -->
+      <div class="capture-grid">
+        <div>
+          <input type="file" id="inp-photo" accept="image/*" capture="environment" multiple style="display:none" onchange="handleFiles(this,null)"/>
+          <button class="capture-btn" onclick="document.getElementById('inp-photo').click()">
+            <span style="font-size:28px">📷</span><span>Take Photo</span>
+          </button>
+        </div>
+        <div>
+          <input type="file" id="inp-video" accept="video/*" capture="environment" style="display:none" onchange="handleFiles(this,null)"/>
+          <button class="capture-btn" onclick="document.getElementById('inp-video').click()">
+            <span style="font-size:28px">🎥</span><span>Record Video</span>
+          </button>
+        </div>
+        <div>
+          <input type="file" id="inp-roll" accept="image/*,video/*" multiple style="display:none" onchange="handleFiles(this,null)"/>
+          <button class="capture-btn" onclick="document.getElementById('inp-roll').click()">
+            <span style="font-size:28px">🖼️</span><span>Camera Roll</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Pair mode toggle -->
+      <div class="toggle-row mb14" id="pair-toggle-row">
+        <div>
+          <div id="pair-toggle-label" style="font-weight:800;font-size:13px;color:#fff">↔️ Before &amp; After Mode</div>
+          <div style="font-size:11px;color:#5570a0;margin-top:2px">Tag two files as a matched pair for Julia</div>
+        </div>
+        <button id="pair-toggle-btn" class="toggle-btn toggle-off" onclick="togglePairMode()">OFF</button>
+      </div>
+
+      <!-- Pair pickers -->
+      <div class="pair-grid mb14" id="pair-pickers" style="display:none">
+        <div>
+          <input type="file" id="inp-before" accept="image/*,video/*" style="display:none" onchange="handleFiles(this,'before')"/>
+          <label for="inp-before" class="pair-slot" id="slot-before">
+            <div style="font-size:28px">➕</div>
+            <div style="font-weight:800;font-size:12px;color:#8899bb;margin-top:6px;text-transform:uppercase">Before</div>
+          </label>
+        </div>
+        <div>
+          <input type="file" id="inp-after" accept="image/*,video/*" style="display:none" onchange="handleFiles(this,'after')"/>
+          <label for="inp-after" class="pair-slot" id="slot-after">
+            <div style="font-size:28px">➕</div>
+            <div style="font-weight:800;font-size:12px;color:#8899bb;margin-top:6px;text-transform:uppercase">After</div>
+          </label>
+        </div>
+      </div>
+
+      <!-- File previews -->
+      <div id="preview-grid" class="preview-grid" style="display:none"></div>
+
+      <!-- Service type -->
+      <div class="mb12">
+        <span class="label-text">SERVICE TYPE *</span>
+        <div class="service-grid" id="service-grid"></div>
+      </div>
+
+      <!-- Drive folder -->
+      <div class="mb12">
+        <span class="label-text">SAVE TO DRIVE FOLDER *</span>
+        <select id="folder-select" class="inp" style="cursor:pointer;background:#0d1830;color:#fff;border:1.5px solid #1e3060;border-radius:10px;padding:11px 14px;font-size:14px;"></select>
+      </div>
+
+      <!-- Filename preview -->
+      <div id="filename-preview" class="filename-preview" style="display:none"></div>
+
+      <!-- Note for Julia -->
+      <div class="mb12">
+        <span class="label-text">NOTE FOR JULIA <span style="font-weight:400">(optional)</span></span>
+        <textarea id="crew-note" class="inp" placeholder='e.g. "Great before/after — post Thursday"' style="min-height:64px;resize:vertical"></textarea>
+      </div>
+
+      <!-- Priority toggle -->
+      <div class="toggle-row mb16" id="priority-row">
+        <div>
+          <div id="priority-label" style="font-weight:800;font-size:13px;color:#fff">🔥 Mark as Priority</div>
+          <div style="font-size:11px;color:#5570a0">Julia will see this at the top of her queue</div>
+        </div>
+        <button id="priority-btn" class="toggle-btn toggle-off" onclick="togglePriority()">OFF</button>
+      </div>
+
+      <button id="upload-btn" class="big-btn yellow-btn" onclick="doUpload()" disabled>🚀 Upload &amp; Notify Julia</button>
+    </div>
+  </div>
+
+  <!-- ═══ JULIA'S QUEUE ═══ -->
+  <div id="sec-queue" class="section">
+
+    <!-- Queue list view -->
+    <div id="julia-queue-view">
+      <div class="row mb12">
+        <div>
+          <div class="section-title">📋 Julia's Queue</div>
+          <div class="section-sub">Pick a file → get caption → push to Canva.</div>
+        </div>
+        <div style="display:flex;gap:6px">
+          <button class="filter-btn active" onclick="setFilter('ready',this)">✅ Ready</button>
+          <button class="filter-btn" onclick="setFilter('used',this)">📤 Posted</button>
+          <button class="filter-btn" onclick="setFilter('all',this)">All</button>
+        </div>
+      </div>
+      <div id="queue-list"></div>
+    </div>
+
+    <!-- Type picker -->
+    <div id="julia-type-view" style="display:none">
+      <button class="back-btn" onclick="showQueueView()">← Back to Queue</button>
+      <h2 style="color:#F5C800;font-weight:900;font-size:18px;margin-bottom:14px">🎬 Select Content Type</h2>
+      <div id="selected-item-card" class="card mb16" style="display:flex;gap:10px;align-items:center"></div>
+      <div class="type-grid" id="type-grid"></div>
+    </div>
+
+    <!-- Caption review -->
+    <div id="julia-review-view" style="display:none">
+      <button class="back-btn" onclick="showTypeView()">← Back</button>
+      <h2 style="color:#F5C800;font-weight:900;font-size:18px;margin-bottom:14px">✍️ Caption Ready</h2>
+      <div class="caption-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <div style="color:#F5C800;font-weight:800;font-size:12px;letter-spacing:1px">📝 CAPTION + HASHTAGS <span style="color:#5570a0;font-weight:400">(editable)</span></div>
+          <button id="copy-btn" class="copy-btn" onclick="copyCaption()">📋 Copy</button>
+        </div>
+        <textarea id="caption-textarea" class="caption-textarea"></textarea>
+      </div>
+      <div style="display:flex;gap:10px">
+        <button onclick="showTypeView()" style="background:#1e2d60;color:#fff;border:none;border-radius:8px;padding:10px 18px;font-weight:700">← Back</button>
+        <button onclick="doCanva()" style="background:linear-gradient(135deg,#F5C800,#ffaa00);color:#1A1A1A;border:none;border-radius:10px;padding:12px 28px;font-weight:900;font-size:14px">🚀 Open in Canva</button>
+      </div>
+    </div>
+
+    <!-- Canva ready -->
+    <div id="julia-canva-view" style="display:none;text-align:center;padding:40px 16px">
+      <div id="canva-loading"><div style="font-size:52px">🎨</div><h2 style="color:#F5C800;font-weight:900">Opening Canva...</h2></div>
+      <div id="canva-ready" style="display:none">
+        <div style="font-size:52px;margin-bottom:12px">✅</div>
+        <h2 style="color:#F5C800;font-weight:900;font-size:20px">Ready in Canva!</h2>
+        <p style="color:#8899bb;max-width:420px;margin:0 auto 20px">Open Canva, pick a template, upload your file, paste caption — post! 🍁</p>
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+          <a id="canva-link" href="#" class="canva-btn">🎨 Open in Canva</a>
+          <button id="copy-btn-2" class="copy-btn" style="padding:13px 20px;font-size:14px" onclick="copyCaption2()">📋 Copy Caption</button>
+          <button onclick="showQueueView()" style="background:#F5C800;color:#1A1A1A;border:none;border-radius:10px;padding:13px 20px;font-weight:800;font-size:14px">← Queue</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ CALENDAR ═══ -->
+  <div id="sec-calendar" class="section">
+    <div class="row mb14">
+      <div>
+        <div class="section-title">📅 Content Calendar</div>
+        <div class="section-sub">Drag files onto days to schedule posts.</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <button onclick="calPrev()" style="background:#15213d;border:none;color:#F5C800;border-radius:8px;padding:7px 14px;font-weight:700;font-size:16px">◀</button>
+        <span id="cal-month-label" style="font-weight:800;color:#fff;font-size:14px;min-width:140px;text-align:center"></span>
+        <button onclick="calNext()" style="background:#15213d;border:none;color:#F5C800;border-radius:8px;padding:7px 14px;font-weight:700;font-size:16px">▶</button>
+      </div>
+    </div>
+
+    <div style="margin-bottom:14px">
+      <div class="label-text">DRAG TO SCHEDULE:</div>
+      <div id="drag-strip"></div>
+    </div>
+
+    <div class="cal-grid" id="cal-grid"></div>
+  </div>
+
+</div>
+
+<script>
+// ─── DATA ───
+const BRAND = { yellow:'#F5C800', black:'#1A1A1A', blue:'#1A3EBF', red:'#CC0000', white:'#FFFFFF' };
+
+const SERVICES = [
+  {id:'line_painting',label:'Line Painting',icon:'🖌️'},
+  {id:'pothole',label:'Pothole Repair',icon:'🕳️'},
+  {id:'infrared',label:'Infrared Repair',icon:'🔴'},
+  {id:'crack_fill',label:'Crack Fill',icon:'🔧'},
+  {id:'sealcoating',label:'Seal Coating',icon:'⬛'},
+  {id:'epoxy',label:'Epoxy (Indoor)',icon:'🏭'},
+  {id:'traffic_paint',label:'Traffic Paint + Clear Coat',icon:'🚦'},
+  {id:'mighty_line',label:'Mighty Line Tape',icon:'📏'},
+  {id:'mma',label:'MMA Intersections',icon:'⚡'},
+  {id:'thermoplastic',label:'Thermoplastic',icon:'♨️'},
+  {id:'sweeping',label:'Sweeping',icon:'🧹'},
+];
+
+const CONTENT_TYPES = [
+  {id:'reel',label:'15s Reel',icon:'🎬',platforms:['Instagram','TikTok','YouTube Shorts'],canvaType:'your_story'},
+  {id:'before_after',label:'Before & After',icon:'↔️',platforms:['Instagram','Facebook'],canvaType:'instagram_post'},
+  {id:'service_highlight',label:'Service Highlight',icon:'⭐',platforms:['Instagram','Facebook','LinkedIn'],canvaType:'instagram_post'},
+  {id:'educational',label:'Educational',icon:'🎓',platforms:['Instagram','Facebook','TikTok','YouTube'],canvaType:'instagram_post'},
+];
+
+const DRIVE_FOLDERS = ['Website BEST PICS/VIDS','2025 Projects','2024 Projects','Promo Vids/Pics','Website & Best Shots','TLP Playground Pics'];
+
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+const CAPTIONS = {
+  line_painting:{
+    reel:"Fresh lines. Clean lots. Professional results every time. 🖌️ Topline's line painting crew doesn't miss — precise, bold, and built to last. 40 years of doing it right.\n\n#LinePainting #ParkingLot #AsphaltMarkings #PavementServices #ToplinePavement #ParkingLotMarkings #PropertyMaintenance #CommercialProperty #AsphaltPro #CanadianContractor",
+    before_after:"This is what a REAL transformation looks like. Before → After. Our line painting doesn't just look good — it improves safety, flow, and property value. 📍 Topline Pavement Services — EST. 1985.\n\n#BeforeAndAfter #LinePainting #ParkingLotMakeover #AsphaltStripes #PropertyUpgrade #ToplinePavement #PavementExperts #LotMarkings #CommercialPavement #40YearsOfTrust",
+    service_highlight:"Crisp. Clean. Compliant. ✅ Topline's line painting service covers parking stalls, fire lanes, accessible spaces, arrows & more.\n\n#LinePainting #TrafficMarkings #ParkingLot #AsphaltServices #ToplinePavement #PropertyManagement #CommercialMaintenance #PavementMarkings #StripeLife #AsphaltPro",
+    educational:"Did you know faded parking lot lines can COST you? 📉 Poor markings = liability issues, parking chaos, and failed inspections. Refresh your lot — it pays for itself. 💛\n\n#PavementEducation #LinePainting #PropertyMaintenance #AsphaltTips #ParkingLot #ToplinePavement #CommercialProperty #SafetyFirst #AsphaltMarkings #PavementLife"
+  },
+  pothole:{
+    reel:"Pothole? GONE. 💥 Watch Topline's crew eliminate pavement damage fast, clean, and permanently. No shortcuts. No comebacks.\n\n#PotholeRepair #AsphaltRepair #PavementMaintenance #ToplinePavement #FixTheRoad #AsphaltPro #PotholePatching #CommercialPavement #PropertyMaintenance #40YearsOfTrust",
+    before_after:"Ugly potholes → Smooth pavement. 🔄 Topline patches it right the FIRST time — no temporary fixes, no shortcuts.\n\n#BeforeAndAfter #PotholeRepair #AsphaltPatch #PavementRestoration #ToplinePavement #SmoothRoads #PropertyUpgrade #AsphaltExperts #PavementPro #CanadianContractor",
+    service_highlight:"Potholes are more than an eyesore — they're a liability. ⚠️ Premium hot-mix asphalt. Canadian weather tested. Topline approved. 🍁\n\n#PotholeRepair #AsphaltServices #PavementMaintenance #ToplinePavement #HotMixAsphalt #PropertyManagement #CommercialPavement #AsphaltRepair #PavementExperts #EST1985",
+    educational:"A small pothole today = a MASSIVE repair bill tomorrow. 💸 Freeze-thaw cycles make untreated potholes grow 3x over winter. Get ahead of it. 💛\n\n#PotholeEducation #AsphaltTips #PavementCare #ToplinePavement #WinterDamage #FreezeThaw #PropertyMaintenance #AsphaltExperts #CommercialPavement #PavementLife"
+  },
+  sealcoating:{
+    reel:"That fresh black. ⬛ Nothing like a freshly sealed lot. Jet-black finish that protects your investment and turns heads.\n\n#SealCoating #FreshAsphalt #ParkingLot #ToplinePavement #BlackTop #AsphaltSealing #PropertyMaintenance #CommercialPavement #AsphaltPro #40YearsOfTrust",
+    before_after:"Grey, cracked, faded → Deep black, protected, restored. 🖤 Seal coating is the single best way to extend asphalt life.\n\n#BeforeAndAfter #SealCoating #AsphaltRestoration #ToplinePavement #FreshBlacktop #PropertyUpgrade #PavementMaintenance #CommercialPavement #PavementPro #EST1985",
+    service_highlight:"Seal coating protects asphalt from UV rays, water, gas, and oil — the four biggest destroyers of pavement. 🛡️\n\n#SealCoating #AsphaltSealing #PavementProtection #ToplinePavement #UVProtection #CommercialMaintenance #PropertyManagement #AsphaltExperts #BlackTop #PavementLife",
+    educational:"Unsealed asphalt breaks down 3-5x faster. ☀️ Seal coating every 3-5 years can DOUBLE your asphalt's lifespan. Thousands saved. 💛\n\n#SealCoatingTips #AsphaltEducation #PavementCare #ToplinePavement #AsphaltLife #PropertyMaintenance #UVDamage #CommercialPavement #AsphaltPro #40YearsOfTrust"
+  },
+  crack_fill:{
+    reel:"Seal the cracks before they seal your budget. 🔧 Fast. Clean. Done right.\n\n#CrackFill #AsphaltCrack #PavementMaintenance #ToplinePavement #SealTheCracks #AsphaltRepair #PropertyMaintenance #CommercialPavement #AsphaltPro #40YearsOfTrust",
+    before_after:"Cracks filled. Pavement protected. 🛡️\n\n#BeforeAndAfter #CrackFill #PavementRepair #ToplinePavement #AsphaltMaintenance #PropertyUpgrade #WaterDamage #CommercialPavement #PavementPro #EST1985",
+    service_highlight:"Crack filling is the #1 most cost-effective asphalt maintenance service. 💰 Hot-pour rubberized fill — built for Canadian winters.\n\n#CrackFill #AsphaltServices #PavementMaintenance #ToplinePavement #RubberizedFill #WinterProof #CommercialMaintenance #AsphaltExperts #PropertyManagement #PavementLife",
+    educational:"Water is asphalt's #1 enemy. 💧 Unfilled cracks let water penetrate, freeze, expand — destroying pavement from below.\n\n#CrackFillEducation #AsphaltTips #WaterDamage #ToplinePavement #PavementCare #FreezeThaw #PropertyMaintenance #CrackSeal #AsphaltPro #CommercialPavement"
+  },
+  epoxy:{
+    reel:"Indoor floors just got an upgrade. 🏭 Warehouses, garages & commercial spaces transformed.\n\n#EpoxyFloor #IndustrialEpoxy #FloorCoating #ToplinePavement #WarehouseFloor #GarageFloor #CommercialFlooring #EpoxyCoating #FloorFinish #40YearsOfTrust",
+    before_after:"Plain concrete → Showroom epoxy. ✨\n\n#BeforeAndAfter #EpoxyFloor #FloorTransformation #ToplinePavement #EpoxyCoating #GarageFloor #WarehouseUpgrade #PropertyUpgrade #FloorRenovation #EST1985",
+    service_highlight:"Chemical resistant. Slip resistant. Impact resistant. 💪 Built for the toughest environments.\n\n#EpoxyFloor #IndustrialFlooring #FloorCoating #ToplinePavement #CommercialEpoxy #DurableFloors #WarehouseFloor #GarageEpoxy #FloorFinish #PavementPro",
+    educational:"Concrete absorbs oil, chemicals & moisture. 🔬 Epoxy bonds at a molecular level — impervious surface. Topline brings that quality indoors. 💛\n\n#EpoxyEducation #FloorCoating #ConcreteProtection #ToplinePavement #EpoxyScience #IndustrialFloor #PropertyMaintenance #FloorCare #CommercialFlooring #40YearsOfTrust"
+  },
+  traffic_paint:{
+    reel:"Bright. Bold. Built to last. 🚦 Traffic paint with clear coat = maximum visibility.\n\n#TrafficPaint #ClearCoat #RoadMarkings #ToplinePavement #HighVisibility #TrafficSafety #PavementMarkings #CommercialPavement #AsphaltPro #40YearsOfTrust",
+    before_after:"Faded → Flawless. 🚦 Brightest, longest-lasting markings in the industry.\n\n#BeforeAndAfter #TrafficPaint #RoadMarkings #ToplinePavement #ClearCoat #HighViz #PropertyUpgrade #PavementMarkings #SafetyFirst #EST1985",
+    service_highlight:"Unmatched reflectivity, chemical resistance & abrasion resistance. 🔆 Maximum visibility day and night.\n\n#TrafficPaint #ClearCoat #PavementMarkings #ToplinePavement #ReflectiveMarkings #HighTraffic #CommercialMaintenance #AsphaltExperts #RoadSafety #PavementLife",
+    educational:"Standard traffic paint fades fast. 📉 A clear coat extends marking life by 2x and boosts night visibility. 💡\n\n#TrafficPaintTips #ClearCoatBenefits #AsphaltEducation #ToplinePavement #NightVisibility #PavementCare #CommercialSafety #RoadMarkings #AsphaltPro #40YearsOfTrust"
+  },
+  mighty_line:{
+    reel:"Peel. Press. DONE. 📏 Fastest, cleanest indoor floor marking solution.\n\n#MightyLine #FloorTape #WarehouseMarkings #ToplinePavement #IndoorMarkings #5S #LeanManufacturing #FloorSafety #WarehouseOrganization #40YearsOfTrust",
+    before_after:"Unorganized → Fully marked, safety-compliant. ✅\n\n#BeforeAndAfter #MightyLineTape #FloorMarkings #ToplinePavement #WarehouseUpgrade #SafetyCompliance #FloorTape #IndoorMarkings #FacilityManagement #EST1985",
+    service_highlight:"3x thicker than standard tape. Beveled edges resist peeling, forklifts, heavy foot traffic. 🏆\n\n#MightyLine #IndustrialTape #FloorMarking #ToplinePavement #WarehouseFloor #SafetyFirst #DurableTape #FacilityMaintenance #FloorSafety #PavementPro",
+    educational:"Most floor tape fails within weeks. ❌ Mighty Line: beveled edges, commercial-grade adhesive, extreme durability. 💛\n\n#MightyLineTips #FloorTapeEducation #WarehouseSafety #ToplinePavement #IndustrialMarkings #FacilityManagement #FloorCare #SafetyCompliance #5S #40YearsOfTrust"
+  },
+  mma:{
+    reel:"Colour the intersection. OWN the road. ⚡ Bold, durable, impossible to miss.\n\n#MMA #ColouredAsphalt #Intersection #ToplinePavement #MethylMethacrylate #RoadSafety #TrafficCalming #BoldMarkings #AsphaltPro #40YearsOfTrust",
+    before_after:"Plain asphalt → High-impact intersection. 🌈\n\n#BeforeAndAfter #MMAAsphalt #IntersectionDesign #ToplinePavement #ColourAsphalt #RoadMarkings #TrafficSafety #PropertyUpgrade #PavementPro #EST1985",
+    service_highlight:"Highest-performance coloured pavement treatment. 💎 Ultra-fast cure. Extreme durability. UV stable.\n\n#MMAMarkings #ColourPavement #IntersectionTreatment #ToplinePavement #MethylMethacrylate #HighPerformance #RoadSafety #CommercialPavement #AsphaltExperts #PavementLife",
+    educational:"MMA coloured pavement reduces intersection speeds by up to 15%. 🚗 Safety meets bold design.\n\n#MMAPavement #TrafficCalmingEducation #PavementSafety #ToplinePavement #IntersectionDesign #ColourAsphalt #PedestrianSafety #RoadEngineering #AsphaltPro #40YearsOfTrust"
+  },
+  thermoplastic:{
+    reel:"Hot pour. Instant bond. Lasts for years. ♨️ Toughest road markings in the game.\n\n#Thermoplastic #RoadMarkings #DurableMarkings #ToplinePavement #HotPourMarkings #TrafficSafety #PavementMarkings #AsphaltPro #CommercialPavement #40YearsOfTrust",
+    before_after:"Paint fades. Thermoplastic ENDURES. ♨️\n\n#BeforeAndAfter #Thermoplastic #PavementMarkings #ToplinePavement #LongLastingMarkings #RoadSafety #PropertyUpgrade #DurablePavement #PavementPro #EST1985",
+    service_highlight:"Fuses directly to asphalt — withstands years of traffic, plowing, and Canadian winters. 🏆\n\n#Thermoplastic #PavementMarkings #HighWear #ToplinePavement #RoadSafety #WinterProof #CommercialMaintenance #TrafficMarkings #AsphaltExperts #PavementLife",
+    educational:"Paint fades in 6 months. 😬 Thermoplastic lasts 5-10 YEARS. The smart investment. 💛\n\n#ThermoplasticEducation #RoadMarkings #AsphaltTips #ToplinePavement #LongevityPavement #TrafficSafety #CommercialPavement #PavementCare #AsphaltPro #40YearsOfTrust"
+  },
+  sweeping:{
+    reel:"Clean lot. Happy clients. 🧹 Looking sharp and performing at its best.\n\n#PavementSweeping #LotCleaning #AsphaltMaintenance #ToplinePavement #ParkingLotCleaning #SweepingCrew #PropertyMaintenance #CommercialCleaning #CleanLot #40YearsOfTrust",
+    before_after:"Debris-covered → Spotless. 🧹 First impression restored in hours.\n\n#BeforeAndAfter #ParkingLotSweeping #LotCleaning #ToplinePavement #PropertyMaintenance #SweepingService #PropertyUpgrade #CommercialCleaning #CleanPavement #EST1985",
+    service_highlight:"Regular sweeping protects your pavement. 🛡️ Debris traps moisture and accelerates surface degradation.\n\n#PavementSweeping #PropertyMaintenance #LotCare #ToplinePavement #AsphaltProtection #CommercialProperty #SweepingService #ParkingLotMaintenance #CleanLot #PavementLife",
+    educational:"Sand and debris acts like sandpaper under tires. 🔬 Routine sweeping is one of the cheapest ways to extend pavement life.\n\n#SweepingEducation #PavementCare #AsphaltTips #ToplinePavement #PropertyMaintenance #SurfaceDegradation #ParkingLotTips #CommercialProperty #AsphaltPro #40YearsOfTrust"
+  },
+  infrared:{
+    reel:"Infrared repair — seamless, fast, permanent. 🔴 No cold patches, no ugly seams.\n\n#InfraredRepair #AsphaltRepair #PavementRestoration #ToplinePavement #SeamlessRepair #AsphaltPro #CommercialPavement #PropertyMaintenance #40YearsOfTrust",
+    before_after:"Damaged → Seamlessly restored. 🔴 Infrared technology bonds the repair right into the existing asphalt.\n\n#BeforeAndAfter #InfraredRepair #PavementRepair #ToplinePavement #AsphaltRestoration #PropertyUpgrade #PavementPro #EST1985",
+    service_highlight:"Infrared repair heats, reworks, and recompacts — leaving zero visible seams. 🏆\n\n#InfraredRepair #AsphaltServices #PavementMaintenance #ToplinePavement #SeamlessAsphalt #CommercialMaintenance #AsphaltExperts #PavementLife",
+    educational:"Traditional cold patches fail within months. ❌ Infrared bonds permanently with the existing surface. 💛\n\n#InfraredEducation #AsphaltTips #PavementCare #ToplinePavement #PermanentRepair #CommercialPavement #AsphaltPro #40YearsOfTrust"
+  }
+};
+
+// ─── STATE ───
+let queue = [
+  {id:1,name:'Mar9_Sealcoat_Barrie.mp4',type:'video',service:'sealcoating',location:'Barrie',date:'Mar 9, 2026',uploadedBy:'Tye',note:'Great shot of the finished lot',status:'ready',priority:false,pairTag:null,pairId:null,folder:'2025 Projects',preview:null,isNew:false},
+  {id:2,name:'Mar8_LinePainting_Orangeville_BEFORE.jpg',type:'image',service:'line_painting',location:'Orangeville',date:'Mar 8, 2026',uploadedBy:'Tye',note:'',status:'ready',priority:true,pairTag:'before',pairId:'pair_1',folder:'2025 Projects',preview:null,isNew:false},
+  {id:3,name:'Mar8_LinePainting_Orangeville_AFTER.jpg',type:'image',service:'line_painting',location:'Orangeville',date:'Mar 8, 2026',uploadedBy:'Tye',note:'Post this Thursday!',status:'ready',priority:false,pairTag:'after',pairId:'pair_1',folder:'2025 Projects',preview:null,isNew:false},
+];
+let nextId = 10;
+let crewFiles = [];
+let crewService = '';
+let crewPriority = false;
+let crewPairMode = false;
+let crewLocation = 'Detecting location...';
+let locationReady = false;
+let queueFilter = 'ready';
+let selectedItem = null;
+let selectedTypeId = null;
+let currentCaption = '';
+let currentCanvaUrl = '';
+let draggingItem = null;
+let calMonth = new Date().getMonth();
+let calYear = new Date().getFullYear();
+let calItems = {};
+const today = new Date();
+
+// ─── INIT ───
+function init() {
+  // Service grid
+  const sg = document.getElementById('service-grid');
+  SERVICES.forEach(s => {
+    const b = document.createElement('button');
+    b.className = 'svc-btn';
+    b.id = 'svc-' + s.id;
+    b.textContent = s.icon + ' ' + s.label;
+    b.onclick = () => selectService(s.id);
+    sg.appendChild(b);
+  });
+
+  // Folder select
+  const fs = document.getElementById('folder-select');
+  DRIVE_FOLDERS.forEach(f => {
+    const o = document.createElement('option');
+    o.value = f; o.textContent = f;
+    if (f === '2025 Projects') o.selected = true;
+    fs.appendChild(o);
+  });
+
+  // Content types
+  const tg = document.getElementById('type-grid');
+  CONTENT_TYPES.forEach(t => {
+    const b = document.createElement('button');
+    b.className = 'type-card';
+    b.innerHTML = '<div style="font-size:28px;margin-bottom:8px">' + t.icon + '</div><div style="font-weight:800;font-size:14px;margin-bottom:4px">' + t.label + '</div><div style="font-size:11px;color:#5570a0">' + t.platforms.join(' • ') + '</div>';
+    b.onclick = () => pickType(t.id);
+    tg.appendChild(b);
+  });
+
+  // GPS
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(pos => {
+      fetch('https://nominatim.openstreetmap.org/reverse?lat=' + pos.coords.latitude + '&lon=' + pos.coords.longitude + '&format=json')
+        .then(r => r.json())
+        .then(d => {
+          crewLocation = (d.address && (d.address.city || d.address.town || d.address.village || d.address.county)) || 'Unknown';
+          locationReady = true;
+          updateGpsPill();
+          updateFilenamePreview();
+        }).catch(() => { crewLocation = 'Location found'; locationReady = true; updateGpsPill(); });
+    }, () => { crewLocation = 'Location unavailable'; locationReady = true; updateGpsPill(); });
+  } else {
+    crewLocation = 'Location unavailable'; locationReady = true; updateGpsPill();
+  }
+
+  renderQueue();
+  updateHeaderBadges();
+  renderCalendar();
+}
+
+// ─── GPS ───
+function updateGpsPill() {
+  const p = document.getElementById('gps-pill');
+  p.className = 'gps-pill
